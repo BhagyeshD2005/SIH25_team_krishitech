@@ -17,7 +17,7 @@ export default function Home() {
                 <h1 className="text-xl md:text-2xl font-bold tracking-tight font-headline text-primary">
                   Dr. Krushi
                 </h1>
-                <p className="text-xs text-muted-foreground -mt-0.5">by team Krushi Shetra</p>
+                <p className="text-xs text-muted-foreground -mt-0.5">by team Krushitech</p>
               </div>
             </div>
             <LanguageSelector />
