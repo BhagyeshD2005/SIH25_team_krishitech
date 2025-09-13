@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 const diagnosisSchema = z.object({
   photoDataUri: z.string().startsWith('data:image/', { message: 'Invalid image format.' }),
+  language: z.string(),
 });
 
 export type DiagnosisResult = {
@@ -25,8 +26,9 @@ export async function runDiagnosis(
   formData: FormData
 ): Promise<FormState> {
   const photoDataUri = formData.get('photoDataUri') as string;
+  const language = formData.get('language') as string;
 
-  const validatedFields = diagnosisSchema.safeParse({ photoDataUri });
+  const validatedFields = diagnosisSchema.safeParse({ photoDataUri, language });
 
   if (!validatedFields.success) {
     return {
@@ -38,6 +40,7 @@ export async function runDiagnosis(
   try {
     const diagnosisResult = await diagnosePlantHealth({
       photoDataUri: validatedFields.data.photoDataUri,
+      language: validatedFields.data.language,
     });
     if (!diagnosisResult?.diagnosis) {
       throw new Error('AI diagnosis failed to return a valid result.');
@@ -45,6 +48,7 @@ export async function runDiagnosis(
 
     const remedyResult = await suggestRemedies({
       diagnosis: diagnosisResult.diagnosis,
+      language: validatedFields.data.language,
     });
     if (!remedyResult?.remedies) {
       throw new Error('AI remedy suggestion failed to return a valid result.');

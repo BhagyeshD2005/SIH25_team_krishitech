@@ -1,0 +1,18 @@
+{
+  "uploadPlantImage": "पौधे की छवि अपलोड करें",
+  "uploadPlantImageDescription": "एआई-संचालित निदान के लिए प्रभावित पौधे की एक स्पष्ट तस्वीर अपलोड करें।",
+  "clickToUpload": "अपलोड करने के लिए क्लिक करें",
+  "orDragAndDrop": "या खींचें और छोड़ें",
+  "imageFormatSuggestion": "पीएनजी, जेपीजी, या वेबपी (अधिकतम 4एमबी)",
+  "imagePreview": "छवि पूर्वावलोकन",
+  "removeImage": "छवि हटाएँ",
+  "diagnosePlant": "पौधे का निदान करें",
+  "diagnosing": "निदान हो रहा है...",
+  "aiDiagnosis": "एआई निदान",
+  "diagnosis": "निदान",
+  "potentialCauses": "संभावित कारण",
+  "remedySuggestions": "उपचार सुझाव",
+  "diagnosisFailed": "निदान विफल",
+  "fileTooLarge": "फ़ाइल बहुत बड़ी है",
+  "fileTooLargeDescription": "कृपया 4MB से छोटी छवि अपलोड करें।"
+}

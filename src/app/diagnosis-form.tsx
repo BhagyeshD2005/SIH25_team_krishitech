@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useContext } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { UploadCloud, X, Leaf, Microscope, Syringe, Loader2, AlertCircle } from 'lucide-react';
@@ -11,6 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { LanguageContext } from './language-context';
+import { translations } from '@/locales/translations';
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -22,17 +24,20 @@ const fileToBase64 = (file: File): Promise<string> =>
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
+
   return (
     <Button type="submit" disabled={pending} className="w-full sm:w-auto">
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Diagnosing...
+          {t.diagnosing}
         </>
       ) : (
         <>
           <Microscope className="mr-2 h-4 w-4" />
-          Diagnose Plant
+          {t.diagnosePlant}
         </>
       )}
     </Button>
@@ -40,6 +45,9 @@ function SubmitButton() {
 }
 
 export default function DiagnosisForm() {
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
+
   const initialState: FormState = { status: 'idle', message: '', data: null };
   const [state, formAction] = useFormState(runDiagnosis, initialState);
 
@@ -58,13 +66,13 @@ export default function DiagnosisForm() {
     } else if (state.status === 'error') {
       toast({
         variant: 'destructive',
-        title: 'Diagnosis Failed',
+        title: t.diagnosisFailed,
         description: state.message,
       });
       // Reset result on error to hide previous successful results
       setResult(null);
     }
-  }, [state, toast]);
+  }, [state, toast, t]);
 
   const handleFileChange = useCallback(async (selectedFile: File | null) => {
     if (!selectedFile) return;
@@ -72,8 +80,8 @@ export default function DiagnosisForm() {
     if (selectedFile.size > 4 * 1024 * 1024) { // 4MB limit
       toast({
         variant: 'destructive',
-        title: 'File too large',
-        description: 'Please upload an image smaller than 4MB.',
+        title: t.fileTooLarge,
+        description: t.fileTooLargeDescription,
       });
       return;
     }
@@ -85,7 +93,7 @@ export default function DiagnosisForm() {
     setResult(null); // Clear previous results when a new file is chosen
     // Reset form state without submitting
     formRef.current?.reset();
-  }, [toast]);
+  }, [toast, t]);
   
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setIsDragging(false);
@@ -108,6 +116,7 @@ export default function DiagnosisForm() {
     <div className="container mx-auto max-w-4xl px-4 py-8 md:py-12">
       <form action={formAction} ref={formRef} className="space-y-8">
         <input type="hidden" name="photoDataUri" value={base64} />
+        <input type="hidden" name="language" value={language} />
 
         {!file && (
            <Card
@@ -123,16 +132,16 @@ export default function DiagnosisForm() {
              <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Leaf className="text-primary"/>
-                    Upload Plant Image
+                    {t.uploadPlantImage}
                 </CardTitle>
-                <CardDescription>Upload a clear photo of the affected plant for an AI-powered diagnosis.</CardDescription>
+                <CardDescription>{t.uploadPlantImageDescription}</CardDescription>
             </CardHeader>
             <CardContent>
                 <label htmlFor="file-upload" className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-secondary/50 hover:bg-secondary/80 transition-colors">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                         <UploadCloud className="w-10 h-10 mb-3 text-muted-foreground" />
-                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold text-primary">Click to upload</span> or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">PNG, JPG, or WEBP (MAX. 4MB)</p>
+                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold text-primary">{t.clickToUpload}</span> {t.orDragAndDrop}</p>
+                        <p className="text-xs text-muted-foreground">{t.imageFormatSuggestion}</p>
                     </div>
                     <input id="file-upload" type="file" className="hidden" accept="image/png, image/jpeg, image/webp" onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)} />
                 </label>
@@ -143,14 +152,14 @@ export default function DiagnosisForm() {
         {preview && (
           <Card>
             <CardHeader>
-                <CardTitle>Image Preview</CardTitle>
+                <CardTitle>{t.imagePreview}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="relative w-full max-w-md mx-auto aspect-square overflow-hidden rounded-lg border shadow-sm">
                 <Image src={preview} alt="Plant preview" layout="fill" objectFit="cover" />
                 <Button variant="destructive" size="icon" className="absolute top-2 right-2 rounded-full h-8 w-8" onClick={removeFile}>
                   <X className="h-4 w-4" />
-                  <span className="sr-only">Remove image</span>
+                  <span className="sr-only">{t.removeImage}</span>
                 </Button>
               </div>
               <div className="flex justify-center pt-4">
@@ -197,16 +206,16 @@ export default function DiagnosisForm() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3 text-accent-foreground font-headline text-primary">
                             <Microscope className="h-6 w-6"/>
-                            AI Diagnosis
+                            {t.aiDiagnosis}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4 text-foreground/90">
                         <div>
-                            <h3 className="font-semibold text-lg mb-1">Diagnosis</h3>
+                            <h3 className="font-semibold text-lg mb-1">{t.diagnosis}</h3>
                             <p className="whitespace-pre-wrap">{result.diagnosis}</p>
                         </div>
                         <div>
-                            <h3 className="font-semibold text-lg mb-1">Potential Causes</h3>
+                            <h3 className="font-semibold text-lg mb-1">{t.potentialCauses}</h3>
                             <p className="whitespace-pre-wrap">{result.potentialCauses}</p>
                         </div>
                     </CardContent>
@@ -216,7 +225,7 @@ export default function DiagnosisForm() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3 text-accent font-headline">
                             <Syringe className="h-6 w-6"/>
-                            Remedy Suggestions
+                            {t.remedySuggestions}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>

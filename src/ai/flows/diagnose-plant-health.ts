@@ -17,6 +17,7 @@ const DiagnosePlantHealthInputSchema = z.object({
     .describe(
       "A photo of a diseased plant, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'"
     ),
+  language: z.string().optional().describe('The language for the diagnosis and suggestions. E.g., "English", "Hindi".'),
 });
 export type DiagnosePlantHealthInput = z.infer<typeof DiagnosePlantHealthInputSchema>;
 
@@ -39,6 +40,7 @@ const prompt = ai.definePrompt({
 Analyze the following image:
 {{media url=photoDataUri}}
 
+Respond in the following language: {{{language}}}. If no language is provided, respond in English.
 Respond with the diagnosis and potential causes.
 `,
 });

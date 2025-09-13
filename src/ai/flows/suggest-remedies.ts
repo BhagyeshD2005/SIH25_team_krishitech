@@ -14,6 +14,7 @@ import {z} from 'genkit';
 const SuggestRemediesInputSchema = z.object({
   diagnosis: z.string().describe('The diagnosis of the plant disease.'),
   locality: z.string().optional().describe('The locality of the farm.'),
+  language: z.string().optional().describe('The language for the remedy suggestions. E.g., "English", "Hindi".'),
 });
 export type SuggestRemediesInput = z.infer<typeof SuggestRemediesInputSchema>;
 
@@ -35,7 +36,7 @@ const prompt = ai.definePrompt({
   Based on the diagnosis: {{{diagnosis}}},
   suggest specific, practical remedies and treatments for the identified plant disease.
   If the locality is provided: {{{locality}}}, tailor the remedies to be suitable for that locality.
-  Provide comprehensive and actionable remedy suggestions.
+  Provide comprehensive and actionable remedy suggestions in the following language: {{{language}}}. If no language is provided, respond in English.
   `,
 });
 

@@ -1,0 +1,18 @@
+{
+  "uploadPlantImage": "Upload Plant Image",
+  "uploadPlantImageDescription": "Upload a clear photo of the affected plant for an AI-powered diagnosis.",
+  "clickToUpload": "Click to upload",
+  "orDragAndDrop": "or drag and drop",
+  "imageFormatSuggestion": "PNG, JPG, or WEBP (MAX. 4MB)",
+  "imagePreview": "Image Preview",
+  "removeImage": "Remove image",
+  "diagnosePlant": "Diagnose Plant",
+  "diagnosing": "Diagnosing...",
+  "aiDiagnosis": "AI Diagnosis",
+  "diagnosis": "Diagnosis",
+  "potentialCauses": "Potential Causes",
+  "remedySuggestions": "Remedy Suggestions",
+  "diagnosisFailed": "Diagnosis Failed",
+  "fileTooLarge": "File too large",
+  "fileTooLargeDescription": "Please upload an image smaller than 4MB."
+}
