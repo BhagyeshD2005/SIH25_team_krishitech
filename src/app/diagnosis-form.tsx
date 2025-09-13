@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef, useContext } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useCallback, useEffect, useRef, useContext, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { UploadCloud, X, Leaf, Microscope, Syringe, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,7 @@ export default function DiagnosisForm() {
   const t = translations[language];
 
   const initialState: FormState = { status: 'idle', message: '', data: null };
-  const [state, formAction] = useFormState(runDiagnosis, initialState);
+  const [state, formAction] = useActionState(runDiagnosis, initialState);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
