@@ -1,6 +1,8 @@
 'use server';
 
 import { diagnosePlantHealth } from '@/ai/flows/diagnose-plant-health';
+import { getSprinklerInstructions } from '@/ai/flows/get-sprinkler-instructions';
+import { suggestFertilizers } from '@/ai/flows/suggest-fertilizers';
 import { suggestRemedies } from '@/ai/flows/suggest-remedies';
 import { z } from 'zod';
 
@@ -13,6 +15,8 @@ export type DiagnosisResult = {
   diagnosis: string;
   potentialCauses: string;
   remedies: string;
+  fertilizers: string;
+  sprinklerInstructions: string;
 };
 
 export type FormState = {
@@ -46,12 +50,29 @@ export async function runDiagnosis(
       throw new Error('AI diagnosis failed to return a valid result.');
     }
 
-    const remedyResult = await suggestRemedies({
-      diagnosis: diagnosisResult.diagnosis,
-      language: validatedFields.data.language,
-    });
+    const [remedyResult, fertilizerResult, sprinklerResult] = await Promise.all([
+      suggestRemedies({
+        diagnosis: diagnosisResult.diagnosis,
+        language: validatedFields.data.language,
+      }),
+      suggestFertilizers({
+        diagnosis: diagnosisResult.diagnosis,
+        language: validatedFields.data.language,
+      }),
+      getSprinklerInstructions({
+        diagnosis: diagnosisResult.diagnosis,
+        language: validatedFields.data.language,
+      }),
+    ]);
+    
     if (!remedyResult?.remedies) {
       throw new Error('AI remedy suggestion failed to return a valid result.');
+    }
+    if (!fertilizerResult?.fertilizers) {
+      throw new Error('AI fertilizer suggestion failed to return a valid result.');
+    }
+    if (!sprinklerResult?.instructions) {
+      throw new Error('AI sprinkler instruction failed to return a valid result.');
     }
 
     return {
@@ -61,6 +82,8 @@ export async function runDiagnosis(
         diagnosis: diagnosisResult.diagnosis,
         potentialCauses: diagnosisResult.potentialCauses,
         remedies: remedyResult.remedies,
+        fertilizers: fertilizerResult.fertilizers,
+        sprinklerInstructions: sprinklerResult.instructions,
       },
     };
   } catch (error) {

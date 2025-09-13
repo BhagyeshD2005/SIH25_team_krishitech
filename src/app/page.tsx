@@ -17,7 +17,7 @@ export default function Home() {
                 <h1 className="text-xl md:text-2xl font-bold tracking-tight font-headline text-primary">
                   Dr. Krushi
                 </h1>
-                <p className="text-xs text-muted-foreground -mt-0.5">by team Krushitech</p>
+                <p className="text-xs text-muted-foreground -mt-0.5">AI POWERED Agro-Assistant by team KrushiTech</p>
               </div>
             </div>
             <LanguageSelector />
@@ -27,7 +27,7 @@ export default function Home() {
           <DiagnosisForm />
         </main>
         <footer className="py-6 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Dr. Krushi. All rights reserved.
+          © {new Date().getFullYear()} Dr. Krushi. A SMART INDIA HACKATHON PROJECT.
         </footer>
       </div>
     </LanguageProvider>

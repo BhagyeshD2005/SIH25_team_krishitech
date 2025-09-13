@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef, useContext, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
-import { UploadCloud, X, Leaf, Microscope, Syringe, Loader2, AlertCircle } from 'lucide-react';
+import { UploadCloud, X, Leaf, Microscope, Syringe, Loader2, AlertCircle, Droplets, FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { runDiagnosis, type FormState, type DiagnosisResult } from './actions';
@@ -156,7 +156,7 @@ export default function DiagnosisForm() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="relative w-full max-w-md mx-auto aspect-square overflow-hidden rounded-lg border shadow-sm">
-                <Image src={preview} alt="Plant preview" layout="fill" objectFit="cover" />
+                <Image src={preview} alt="Plant preview" fill objectFit="cover" />
                 <Button variant="destructive" size="icon" className="absolute top-2 right-2 rounded-full h-8 w-8" onClick={removeFile}>
                   <X className="h-4 w-4" />
                   <span className="sr-only">{t.removeImage}</span>
@@ -230,6 +230,30 @@ export default function DiagnosisForm() {
                     </CardHeader>
                     <CardContent>
                          <p className="whitespace-pre-wrap text-foreground/90">{result.remedies}</p>
+                    </CardContent>
+                </Card>
+
+                <Card className="border-blue-500/50 bg-blue-500/5">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-3 text-blue-600 font-headline">
+                            <FlaskConical className="h-6 w-6"/>
+                            {t.fertilizerSuggestions}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="whitespace-pre-wrap text-foreground/90">{result.fertilizers}</p>
+                    </CardContent>
+                </Card>
+
+                <Card className="border-cyan-500/50 bg-cyan-500/5">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-3 text-cyan-600 font-headline">
+                            <Droplets className="h-6 w-6"/>
+                            {t.smartSprinklerInstructions}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="whitespace-pre-wrap text-foreground/90">{result.sprinklerInstructions}</p>
                     </CardContent>
                 </Card>
             </div>

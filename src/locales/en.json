@@ -14,5 +14,7 @@
   "remedySuggestions": "Remedy Suggestions",
   "diagnosisFailed": "Diagnosis Failed",
   "fileTooLarge": "File too large",
-  "fileTooLargeDescription": "Please upload an image smaller than 4MB."
+  "fileTooLargeDescription": "Please upload an image smaller than 4MB.",
+  "fertilizerSuggestions": "Fertilizer Suggestions",
+  "smartSprinklerInstructions": "Smart Sprinkler Instructions"
 }
