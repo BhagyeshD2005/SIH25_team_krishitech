@@ -18,7 +18,11 @@ const SuggestFertilizersInputSchema = z.object({
 export type SuggestFertilizersInput = z.infer<typeof SuggestFertilizersInputSchema>;
 
 const SuggestFertilizersOutputSchema = z.object({
-  fertilizers: z.string().describe('Suggested fertilizers with parameters (e.g., NPK ratio, application method).'),
+  notes: z.string().describe('Suggested fertilizers with parameters (e.g., NPK ratio, application method).'),
+  nitrogen: z.number().describe('The suggested Nitrogen (N) percentage for the fertilizer.'),
+  phosphorus: z.number().describe('The suggested Phosphorus (P) percentage for the fertilizer.'),
+  potassium: z.number().describe('The suggested Potassium (K) percentage for the fertilizer.'),
+  amount: z.number().describe('The suggested amount of fertilizer to use in grams per square meter.'),
 });
 export type SuggestFertilizersOutput = z.infer<typeof SuggestFertilizersOutputSchema>;
 
@@ -31,6 +35,7 @@ const prompt = ai.definePrompt({
   input: {schema: SuggestFertilizersInputSchema},
   output: {schema: SuggestFertilizersOutputSchema},
   prompt: `You are an agricultural expert. Based on the diagnosis: {{{diagnosis}}}, suggest appropriate fertilizers. Include parameters like NPK ratio, application timing, and method.
+  Also provide the NPK values as percentages and a suggested amount in grams per square meter.
   Provide the suggestions in the following language: {{{language}}}. If no language is provided, respond in English.
   `,
 });

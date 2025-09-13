@@ -2,7 +2,7 @@
 
 import { diagnosePlantHealth } from '@/ai/flows/diagnose-plant-health';
 import { getSprinklerInstructions, SprinklerInstructionsOutput } from '@/ai/flows/get-sprinkler-instructions';
-import { suggestFertilizers } from '@/ai/flows/suggest-fertilizers';
+import { suggestFertilizers, SuggestFertilizersOutput } from '@/ai/flows/suggest-fertilizers';
 import { suggestRemedies } from '@/ai/flows/suggest-remedies';
 import { z } from 'zod';
 
@@ -15,7 +15,7 @@ export type DiagnosisResult = {
   diagnosis: string;
   potentialCauses: string;
   remedies: string;
-  fertilizers: string;
+  fertilizers: SuggestFertilizersOutput;
   sprinklerInstructions: SprinklerInstructionsOutput;
 };
 
@@ -68,7 +68,7 @@ export async function runDiagnosis(
     if (!remedyResult?.remedies) {
       throw new Error('AI remedy suggestion failed to return a valid result.');
     }
-    if (!fertilizerResult?.fertilizers) {
+    if (!fertilizerResult) {
       throw new Error('AI fertilizer suggestion failed to return a valid result.');
     }
     if (!sprinklerResult) {
@@ -82,7 +82,7 @@ export async function runDiagnosis(
         diagnosis: diagnosisResult.diagnosis,
         potentialCauses: diagnosisResult.potentialCauses,
         remedies: remedyResult.remedies,
-        fertilizers: fertilizerResult.fertilizers,
+        fertilizers: fertilizerResult,
         sprinklerInstructions: sprinklerResult,
       },
     };

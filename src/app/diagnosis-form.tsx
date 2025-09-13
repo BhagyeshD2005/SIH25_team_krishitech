@@ -13,6 +13,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { LanguageContext } from './language-context';
 import { translations } from '@/locales/translations';
 import { SprinklerControl } from './sprinkler-control';
+import { FertilizerControl } from './fertilizer-control';
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -255,7 +256,7 @@ export default function DiagnosisForm() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="whitespace-pre-wrap text-foreground/90">{result.fertilizers}</p>
+                        <FertilizerControl instructions={result.fertilizers} />
                     </CardContent>
                 </Card>
 
