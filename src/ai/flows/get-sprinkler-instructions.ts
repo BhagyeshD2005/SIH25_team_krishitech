@@ -18,7 +18,10 @@ const SprinklerInstructionsInputSchema = z.object({
 export type SprinklerInstructionsInput = z.infer<typeof SprinklerInstructionsInputSchema>;
 
 const SprinklerInstructionsOutputSchema = z.object({
-  instructions: z.string().describe('Instructions for a smart sprinkler system based on the diagnosis.'),
+  wateringFrequency: z.string().describe('How often to water the plants (e.g., "Daily", "Twice a week").'),
+  wateringDuration: z.number().describe('The duration of each watering session in minutes.'),
+  timeOfDay: z.string().describe('The best time of day to water (e.g., "Early Morning", "Late Afternoon").'),
+  notes: z.string().describe('Additional instructions or notes for the sprinkler system.'),
 });
 export type SprinklerInstructionsOutput = z.infer<typeof SprinklerInstructionsOutputSchema>;
 
@@ -30,9 +33,10 @@ const prompt = ai.definePrompt({
   name: 'getSprinklerInstructionsPrompt',
   input: {schema: SprinklerInstructionsInputSchema},
   output: {schema: SprinklerInstructionsOutputSchema},
-  prompt: `You are an agricultural expert. Based on the diagnosis: {{{diagnosis}}}, provide instructions for a smart sprinkler system. Include details on watering frequency, duration, and time of day.
-  Provide the instructions in the following language: {{{language}}}. If no language is provided, respond in English.
-  `,
+  prompt: `You are an agricultural expert. Based on the diagnosis: {{{diagnosis}}}, provide structured instructions for a smart sprinkler system. Include details on watering frequency, duration (in minutes), and time of day.
+
+Provide the instructions in the following language: {{{language}}}. If no language is provided, respond in English.
+`,
 });
 
 const getSprinklerInstructionsFlow = ai.defineFlow(

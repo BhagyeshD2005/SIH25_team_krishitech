@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef, useContext, useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { UploadCloud, X, Leaf, Microscope, Syringe, Loader2, AlertCircle, Droplets, FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { LanguageContext } from './language-context';
 import { translations } from '@/locales/translations';
+import { SprinklerControl } from './sprinkler-control';
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -23,23 +23,13 @@ const fileToBase64 = (file: File): Promise<string> =>
   });
 
 function SubmitButton() {
-  const { pending } = useFormStatus();
   const { language } = useContext(LanguageContext);
   const t = translations[language];
 
   return (
-    <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          {t.diagnosing}
-        </>
-      ) : (
-        <>
-          <Microscope className="mr-2 h-4 w-4" />
-          {t.diagnosePlant}
-        </>
-      )}
+    <Button type="submit" className="w-full sm:w-auto">
+      <Microscope className="mr-2 h-4 w-4" />
+      {t.diagnosePlant}
     </Button>
   );
 }
@@ -56,6 +46,7 @@ export default function DiagnosisForm() {
   const [base64, setBase64] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
   const [result, setResult] = useState<DiagnosisResult | null>(null);
+  const [isPending, setIsPending] = useState(false);
 
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
@@ -63,6 +54,7 @@ export default function DiagnosisForm() {
   useEffect(() => {
     if (state.status === 'success' && state.data) {
       setResult(state.data);
+      setIsPending(false);
     } else if (state.status === 'error') {
       toast({
         variant: 'destructive',
@@ -71,6 +63,7 @@ export default function DiagnosisForm() {
       });
       // Reset result on error to hide previous successful results
       setResult(null);
+      setIsPending(false);
     }
   }, [state, toast, t]);
 
@@ -91,8 +84,6 @@ export default function DiagnosisForm() {
     const base64String = await fileToBase64(selectedFile);
     setBase64(base64String);
     setResult(null); // Clear previous results when a new file is chosen
-    // Reset form state without submitting
-    formRef.current?.reset();
   }, [toast, t]);
   
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -107,14 +98,25 @@ export default function DiagnosisForm() {
     setPreview(null);
     setBase64('');
     setResult(null);
-    formRef.current?.reset();
+    if (formRef.current) {
+        // This is a temp fix for a NextJS bug.
+        const newForm = document.createElement('form');
+        formRef.current.parentNode?.insertBefore(newForm, formRef.current);
+        formRef.current.remove();
+        (newForm as any).name = formRef.current.name;
+        (newForm as any).action = formRef.current.action;
+        (formRef as any).current = newForm;
+    }
   }, []);
 
-  const { pending } = useFormStatus();
+  const handleFormAction = (formData: FormData) => {
+    setIsPending(true);
+    formAction(formData);
+  }
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8 md:py-12">
-      <form action={formAction} ref={formRef} className="space-y-8">
+      <form action={handleFormAction} ref={formRef} className="space-y-8">
         <input type="hidden" name="photoDataUri" value={base64} />
         <input type="hidden" name="language" value={language} />
 
@@ -163,7 +165,19 @@ export default function DiagnosisForm() {
                 </Button>
               </div>
               <div className="flex justify-center pt-4">
-                <SubmitButton />
+                <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+                  {isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {t.diagnosing}
+                    </>
+                  ) : (
+                    <>
+                      <Microscope className="mr-2 h-4 w-4" />
+                      {t.diagnosePlant}
+                    </>
+                  )}
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -171,7 +185,7 @@ export default function DiagnosisForm() {
       </form>
 
       <div className="mt-8 space-y-8">
-        {pending && (
+        {isPending && (
            <div className="space-y-8">
             <Card>
                 <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
@@ -192,7 +206,7 @@ export default function DiagnosisForm() {
            </div>
         )}
         
-        {state.status === 'error' && !pending && (
+        {state.status === 'error' && !isPending && (
            <Alert variant="destructive">
              <AlertCircle className="h-4 w-4" />
              <AlertTitle>Error</AlertTitle>
@@ -200,7 +214,7 @@ export default function DiagnosisForm() {
            </Alert>
         )}
 
-        {result && !pending && (
+        {result && !isPending && (
             <div className="space-y-8 animate-in fade-in-0 duration-500">
                 <Card className="border-primary/50 bg-primary/5">
                     <CardHeader>
@@ -253,7 +267,7 @@ export default function DiagnosisForm() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="whitespace-pre-wrap text-foreground/90">{result.sprinklerInstructions}</p>
+                        <SprinklerControl instructions={result.sprinklerInstructions} />
                     </CardContent>
                 </Card>
             </div>

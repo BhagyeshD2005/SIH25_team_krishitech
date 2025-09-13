@@ -1,7 +1,7 @@
 'use server';
 
 import { diagnosePlantHealth } from '@/ai/flows/diagnose-plant-health';
-import { getSprinklerInstructions } from '@/ai/flows/get-sprinkler-instructions';
+import { getSprinklerInstructions, SprinklerInstructionsOutput } from '@/ai/flows/get-sprinkler-instructions';
 import { suggestFertilizers } from '@/ai/flows/suggest-fertilizers';
 import { suggestRemedies } from '@/ai/flows/suggest-remedies';
 import { z } from 'zod';
@@ -16,7 +16,7 @@ export type DiagnosisResult = {
   potentialCauses: string;
   remedies: string;
   fertilizers: string;
-  sprinklerInstructions: string;
+  sprinklerInstructions: SprinklerInstructionsOutput;
 };
 
 export type FormState = {
@@ -71,7 +71,7 @@ export async function runDiagnosis(
     if (!fertilizerResult?.fertilizers) {
       throw new Error('AI fertilizer suggestion failed to return a valid result.');
     }
-    if (!sprinklerResult?.instructions) {
+    if (!sprinklerResult) {
       throw new Error('AI sprinkler instruction failed to return a valid result.');
     }
 
@@ -83,7 +83,7 @@ export async function runDiagnosis(
         potentialCauses: diagnosisResult.potentialCauses,
         remedies: remedyResult.remedies,
         fertilizers: fertilizerResult.fertilizers,
-        sprinklerInstructions: sprinklerResult.instructions,
+        sprinklerInstructions: sprinklerResult,
       },
     };
   } catch (error) {
