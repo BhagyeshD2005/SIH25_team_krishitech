@@ -30,7 +30,10 @@ function LoadingOverlay({ text }: { text: string }) {
     useEffect(() => {
         const timer = setInterval(() => {
             setProgress((prev) => {
-                if (prev >= 95) return 95;
+                if (prev >= 95) {
+                    clearInterval(timer);
+                    return 95;
+                }
                 return prev + 5;
             });
         }, 400);
@@ -57,22 +60,22 @@ export default function DiagnosisForm() {
   const t = translations[language];
 
   const initialState: FormState = { status: 'idle', message: '', data: null };
-  const [state, formAction] = useActionState(runDiagnosis, initialState);
+  const [state, formAction, isPending] = useActionState(runDiagnosis, initialState);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [base64, setBase64] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
   const [result, setResult] = useState<DiagnosisResult | null>(null);
-  const [isPending, setIsPending] = useState(false);
 
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (isPending) return;
+
     if (state.status === 'success' && state.data) {
       setResult(state.data);
-      setIsPending(false);
     } else if (state.status === 'error') {
       toast({
         variant: 'destructive',
@@ -81,9 +84,8 @@ export default function DiagnosisForm() {
       });
       // Reset result on error to hide previous successful results
       setResult(null);
-      setIsPending(false);
     }
-  }, [state, toast, t]);
+  }, [state, toast, t, isPending]);
 
   const handleFileChange = useCallback(async (selectedFile: File | null) => {
     if (!selectedFile) return;
@@ -127,16 +129,11 @@ export default function DiagnosisForm() {
     }
   }, []);
 
-  const handleFormAction = (formData: FormData) => {
-    setIsPending(true);
-    formAction(formData);
-  }
-
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8 md:py-12">
        {isPending && <LoadingOverlay text={t.diagnosing} />}
 
-      <form action={handleFormAction} ref={formRef} className="space-y-8">
+      <form action={formAction} ref={formRef} className="space-y-8">
         <input type="hidden" name="photoDataUri" value={base64} />
         <input type="hidden" name="language" value={language} />
 
