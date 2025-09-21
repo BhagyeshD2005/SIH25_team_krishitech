@@ -15,9 +15,9 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-xl md:text-2xl font-bold tracking-tight font-headline text-primary">
-                  Dr. Krushi
+                  Dr. Krishi
                 </h1>
-                <p className="text-xs text-muted-foreground -mt-0.5">AI POWERED Agro-Assistant by team KrushiTech</p>
+                <p className="text-xs text-muted-foreground -mt-0.5">AI POWERED Agro-Assistant by team KrishiTech</p>
               </div>
             </div>
             <LanguageSelector />
@@ -27,7 +27,7 @@ export default function Home() {
           <DiagnosisForm />
         </main>
         <footer className="py-6 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Dr. Krushi. A SMART INDIA HACKATHON PROJECT.
+          © {new Date().getFullYear()} Dr. Krishi. A SMART INDIA HACKATHON PROJECT.
         </footer>
       </div>
     </LanguageProvider>
