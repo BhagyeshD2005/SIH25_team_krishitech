@@ -23,15 +23,14 @@ const fileToBase64 = (file: File): Promise<string> =>
     reader.onerror = (error) => reject(error);
   });
 
-function SubmitButton() {
-  const { language } = useContext(LanguageContext);
-  const t = translations[language];
-
+function LoadingOverlay({ text }: { text: string }) {
   return (
-    <Button type="submit" className="w-full sm:w-auto">
-      <Microscope className="mr-2 h-4 w-4" />
-      {t.diagnosePlant}
-    </Button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-lg font-medium text-foreground">{text}</p>
+      </div>
+    </div>
   );
 }
 
@@ -117,6 +116,8 @@ export default function DiagnosisForm() {
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8 md:py-12">
+       {isPending && <LoadingOverlay text={t.diagnosing} />}
+
       <form action={handleFormAction} ref={formRef} className="space-y-8">
         <input type="hidden" name="photoDataUri" value={base64} />
         <input type="hidden" name="language" value={language} />
@@ -186,27 +187,6 @@ export default function DiagnosisForm() {
       </form>
 
       <div className="mt-8 space-y-8">
-        {isPending && (
-           <div className="space-y-8">
-            <Card>
-                <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-                <CardContent className="space-y-4">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-4/5" />
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-                <CardContent className="space-y-4">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-4/5" />
-                </CardContent>
-            </Card>
-           </div>
-        )}
-        
         {state.status === 'error' && !isPending && (
            <Alert variant="destructive">
              <AlertCircle className="h-4 w-4" />
